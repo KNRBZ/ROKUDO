@@ -19,6 +19,11 @@ config/icon="res://assets/ui/icon.svg"
 [autoload]
 
 GameState="*res://scripts/core/game_state.gd"
+AudioManager="*res://scripts/core/audio_manager.gd"
+SceneManager="*res://scripts/core/scene_manager.gd"
+SaveManager="*res://scripts/save/save_manager.gd"
+CombatManager="*res://scripts/combat/combat_manager.gd"
+InputHandler="*res://scripts/input/input_handler.gd"
 
 [display]
 
