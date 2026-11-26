@@ -47,7 +47,7 @@ jobs:
 
     - name: Upload iOS .ipa artifact
       if: success()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: ROKUDO-iOS-ipa
         path: build/ROKUDO.ipa
@@ -55,7 +55,7 @@ jobs:
 
     - name: Upload Xcode project artifact
       if: success()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: ROKUDO-Xcode-project
         path: build/ROKUDO.xcodeproj
@@ -63,7 +63,7 @@ jobs:
 
     - name: Upload export log
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: export-log
         path: build/export_log.txt
