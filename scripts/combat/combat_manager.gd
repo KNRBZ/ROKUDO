@@ -87,10 +87,10 @@ func _apply_hitstop() -> void:
 ## Apply screen shake on hit
 func _apply_screen_shake(target: Node, damage: int) -> void:
 	# Find camera in scene
-	var camera: CameraController = null
+	var camera = null
 	for node in get_tree().get_root().get_children():
 		if node.has_node("Camera2D"):
-			var cam = node.get_node("Camera2D") as CameraController
+			var cam = node.get_node("Camera2D") as Camera2D
 			if cam:
 				camera = cam
 				break

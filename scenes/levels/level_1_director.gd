@@ -32,10 +32,9 @@ func _ready():
 func verify_systems() -> void:
 	print("\n📋 System Verification:")
 	
-	# Check core systems - systems is a local variable
+	# Check core systems
 	var systems_to_check = [
 		{"name": "GameState", "node": GameState},
-		{"name": "InputHandler", "node": InputHandler},
 		{"name": "AudioManager", "node": AudioManager},
 		{"name": "CombatManager", "node": CombatManager},
 		{"name": "SaveManager", "node": SaveManager},
