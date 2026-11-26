@@ -1,0 +1,46 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Godot
+      uses: lihop/setup-godot@v3
+      with:
+        version: 4.1.0
+    
+    - name: Download iOS export templates
+      run: |
+        mkdir -p ~/.local/share/godot/export_templates/4.1.0.stable/
+        # This would need actual download/setup - placeholder
+        echo "iOS templates setup (requires manual configuration)"
+    
+    - name: Validate project
+      run: |
+        godot --headless --script validate_project.gd
+    
+    - name: Export iOS IPA
+      run: |
+        godot --headless --export "iOS" build/ROKUDO.ipa
+    
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: ROKUDO-iOS-build
+        path: build/ROKUDO.ipa
+        if-no-files-found: ignore
+    
+    - name: Create Release (on tag)
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: build/ROKUDO.ipa
