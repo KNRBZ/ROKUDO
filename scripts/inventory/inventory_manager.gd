@@ -120,7 +120,7 @@ func use_consumable(item_name: String) -> bool:
 
 ## Equip weapon
 func equip_weapon(weapon_name: String) -> bool:
-	if not has_item(weapon_name, 1, "weapons"):
+	if not has_item(weapon_name, 1):
 		return false
 	
 	equipped_weapon = weapon_name

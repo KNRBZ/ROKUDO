@@ -138,13 +138,15 @@ func _on_boss_died() -> void:
 	
 	# Could transition to next level
 	await get_tree().create_timer(2.0).timeout
-	SceneManager.load_scene("res://scenes/main/main.tscn")
+	if SceneManager:
+		SceneManager.load_scene("res://scenes/main/main.tscn")
 
 func _on_player_died() -> void:
 	# Player defeated - show game over
 	GameState.game_over.emit()
 	await get_tree().create_timer(2.0).timeout
-	SceneManager.load_scene("res://scenes/main/main.tscn")
+	if SceneManager:
+		SceneManager.load_scene("res://scenes/main/main.tscn")
 
 func _process(delta: float) -> void:
 	# Update camera to follow player

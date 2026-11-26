@@ -12,9 +12,9 @@ var level_name = "Chikushō - First Forest"
 var level_complete = false
 
 func _ready():
-	print("═" * 60)
+	print("═".repeat(60))
 	print("ROKUDŌ - PHASE 2 VERTICAL SLICE - LEVEL 1 STARTING")
-	print("═" * 60)
+	print("═".repeat(60))
 	
 	# Verify all systems are initialized
 	verify_systems()
@@ -32,8 +32,8 @@ func _ready():
 func verify_systems() -> void:
 	print("\n📋 System Verification:")
 	
-	# Check core systems
-	systems = [
+	# Check core systems - systems is a local variable
+	var systems_to_check = [
 		{"name": "GameState", "node": GameState},
 		{"name": "InputHandler", "node": InputHandler},
 		{"name": "AudioManager", "node": AudioManager},
@@ -42,7 +42,7 @@ func verify_systems() -> void:
 		{"name": "SceneManager", "node": SceneManager},
 	]
 	
-	for system in systems:
+	for system in systems_to_check:
 		if system["node"]:
 			print("  ✓ %s: OK" % system["name"])
 		else:
@@ -90,10 +90,12 @@ func check_level_complete() -> void:
 func _on_player_died() -> void:
 	print("💀 Player defeated!")
 	await get_tree().create_timer(2.0).timeout
-	SceneManager.load_scene("res://scenes/main/main.tscn")
+	if SceneManager:
+		SceneManager.load_scene("res://scenes/main/main.tscn")
 
 func _on_level_complete() -> void:
 	print("✨ Level complete!")
 	level_complete = true
 	await get_tree().create_timer(2.0).timeout
-	SceneManager.load_scene("res://scenes/main/main.tscn")
+	if SceneManager:
+		SceneManager.load_scene("res://scenes/main/main.tscn")

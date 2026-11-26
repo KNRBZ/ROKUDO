@@ -10,9 +10,9 @@ extends Node
 
 class_name MovementController
 
-var player: Player = null
-var input_handler: InputHandler = null
-var animation_state_machine: AnimationStateMachine = null
+var player = null
+var input_handler = null
+var animation_state_machine = null
 
 # Movement variables
 var current_direction: Vector2 = Vector2.ZERO
@@ -24,18 +24,18 @@ var is_grounded: bool = true
 
 func _ready() -> void:
 	# Get references
-	player = get_parent() as Player
+	player = get_parent()
 	
 	# Find InputHandler (should be in scene tree)
 	for node in get_tree().get_root().get_children():
-		if node is InputHandler:
+		if node and node.name == "InputHandler":
 			input_handler = node
 			break
 	
 	# Get animation state machine from parent
 	if player:
 		for child in player.get_children():
-			if child is AnimationStateMachine:
+			if child and child.get_class() == "AnimationStateMachine":
 				animation_state_machine = child
 				break
 	

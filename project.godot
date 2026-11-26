@@ -41,5 +41,4 @@ ui_accept={
 
 [rendering]
 
-textures/canvas_textures/default_canvas_texture=SubResource("CanvasTexture_01234")
 renderer/rendering_method="mobile"
