@@ -1,0 +1,61 @@
+# Godot editor
+.godot/
+.godot
+
+# Build artifacts
+bin/
+build/
+*.exe
+*.dll
+*.dylib
+*.so
+
+# iOS build
+ios/
+*.xcodeproj/
+*.app/
+*.ipa
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Project files
+*.import
+export.json
+export_presets.cfg
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*~
+
+# User-specific files
+user.godot
+
+# Asset source files (keep in private working directory)
+*.psd
+*.xcf
+*.kra
+*.clip
+*.sai2
+
+# Large media files (optimize before commit)
+*.mov
+*.avi
+*.wav
+*.flac
