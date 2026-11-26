@@ -1,0 +1,126 @@
+name: Build iOS .ipa
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+
+    - name: Setup Godot
+      uses: chickensoft-games/setup-godot@v2
+      with:
+        version: 4.1.1
+        use-dotnet: false
+
+    - name: Create cache directories
+      run: |
+        mkdir -p .godot/imported
+        mkdir -p .godot/editor
+        echo "✓ Cache directories created"
+
+    - name: Verify export preset exists
+      run: |
+        ls -la export_presets.cfg
+        head -5 export_presets.cfg
+
+    - name: Build for iOS (Headless Export)
+      env:
+        GODOT: /usr/local/bin/godot
+      run: |
+        # Create build directory
+        mkdir -p build
+        
+        # Export without editor initialization
+        /usr/local/bin/godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee build/export_log.txt
+        
+        # Check exit code
+        EXPORT_STATUS=$?
+        if [ $EXPORT_STATUS -eq 0 ]; then
+          echo "✓ Export completed"
+        else
+          echo "✗ Export failed with status $EXPORT_STATUS"
+        fi
+        exit $EXPORT_STATUS
+      timeout-minutes: 30
+      continue-on-error: true
+
+    - name: Check if .ipa was created
+      run: |
+        if [ -f "build/ROKUDO.ipa" ]; then
+          echo "✅ iOS .ipa created successfully!"
+          ls -lh build/ROKUDO.ipa
+          du -sh build/ROKUDO.ipa
+        else
+          echo "⚠️  .ipa not found, checking for xcodeproj..."
+          if [ -d "build/ROKUDO.xcodeproj" ]; then
+            echo "✓ Xcode project created"
+            find build/ROKUDO.xcodeproj -type f | head -20
+          fi
+          echo "Build files:"
+          ls -la build/ 2>/dev/null || echo "build directory empty"
+        fi
+
+    - name: Upload iOS .ipa artifact
+      if: success() && hashFiles('build/ROKUDO.ipa') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ROKUDO-iOS-ipa
+        path: build/ROKUDO.ipa
+        retention-days: 30
+
+    - name: Upload Xcode project artifact
+      if: hashFiles('build/ROKUDO.xcodeproj') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ROKUDO-Xcode-project
+        path: build/ROKUDO.xcodeproj
+        retention-days: 30
+
+    - name: Upload export log
+      if: hashFiles('build/export_log.txt') != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: export-log
+        path: build/export_log.txt
+        retention-days: 7
+
+    - name: Create Release
+      if: startsWith(github.ref, 'refs/tags/') && hashFiles('build/ROKUDO.ipa') != ''
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          build/ROKUDO.ipa
+          build/ROKUDO.xcodeproj
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build Summary
+      if: always()
+      run: |
+        echo "=========================================="
+        echo "          iOS Build Summary"
+        echo "=========================================="
+        echo ""
+        if [ -f "build/ROKUDO.ipa" ]; then
+          echo "✅ BUILD SUCCESSFUL!"
+          echo "   .ipa: $(ls -lh build/ROKUDO.ipa | awk '{print $5}')"
+        else
+          echo "⚠️  Build did not produce .ipa"
+          echo "   Check logs above for details"
+        fi
+        echo ""
+        echo "Build output:"
+        ls -lh build/ 2>/dev/null || echo "No build artifacts"
+        echo "=========================================="
+
