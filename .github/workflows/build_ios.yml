@@ -1,0 +1,95 @@
+name: Build iOS .ipa
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        lfs: true
+
+    - name: Setup Godot
+      uses: chickensoft-games/setup-godot@v2
+      with:
+        version: 4.1.1
+        use-dotnet: false
+
+    - name: Install Xcode command line tools
+      run: xcode-select --install || true
+
+    - name: Create build directory
+      run: mkdir -p build
+
+    - name: Export to iOS
+      run: |
+        godot --headless --export-release "iOS" "build/ROKUDO.ipa"
+      timeout-minutes: 30
+
+    - name: Check if .ipa was created
+      run: |
+        if [ -f "build/ROKUDO.ipa" ]; then
+          echo "✓ iOS .ipa created successfully"
+          ls -lh build/ROKUDO.ipa
+        else
+          echo "✗ iOS .ipa not created"
+          cat build/export_log.txt || echo "No export log found"
+          exit 1
+        fi
+
+    - name: Upload iOS .ipa artifact
+      if: success()
+      uses: actions/upload-artifact@v3
+      with:
+        name: ROKUDO-iOS-ipa
+        path: build/ROKUDO.ipa
+        retention-days: 30
+
+    - name: Upload Xcode project artifact
+      if: success()
+      uses: actions/upload-artifact@v3
+      with:
+        name: ROKUDO-Xcode-project
+        path: build/ROKUDO.xcodeproj
+        retention-days: 30
+
+    - name: Upload export log
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: export-log
+        path: build/export_log.txt
+        retention-days: 7
+
+    - name: Create Release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          build/ROKUDO.ipa
+          build/ROKUDO.xcodeproj
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Build Status
+      if: success()
+      run: |
+        echo "✅ iOS Build Successful!"
+        echo "📱 Download the .ipa from the artifacts section"
+        echo "📦 Available files:"
+        ls -lh build/
+
+    - name: Build Failed
+      if: failure()
+      run: |
+        echo "❌ iOS Build Failed"
+        echo "Check the export log for details"
+        exit 1
