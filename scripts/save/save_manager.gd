@@ -12,8 +12,6 @@
 
 extends Node
 
-class_name SaveManager
-
 signal game_saved(save_name: String)
 signal game_loaded(save_name: String)
 signal save_error(error: String)

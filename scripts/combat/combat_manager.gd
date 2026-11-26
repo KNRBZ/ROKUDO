@@ -10,8 +10,6 @@
 
 extends Node
 
-class_name CombatManager
-
 signal hit_detected(attacker: Node, target: Node, damage: int)
 signal critical_hit(attacker: Node, target: Node, damage: int)
 

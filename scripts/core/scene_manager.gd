@@ -9,8 +9,6 @@
 
 extends Node
 
-class_name SceneManager
-
 signal scene_changed(new_scene: String)
 signal scene_loading
 signal scene_loaded

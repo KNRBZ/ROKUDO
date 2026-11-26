@@ -9,8 +9,6 @@
 
 extends Node
 
-class_name AudioManager
-
 signal music_changed(track_name: String)
 signal volume_changed(category: String, volume: float)
 
