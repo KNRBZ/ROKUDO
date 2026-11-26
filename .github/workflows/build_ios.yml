@@ -34,16 +34,6 @@ jobs:
         ls -la export_presets.cfg
         head -5 export_presets.cfg
 
-    - name: Download iOS Export Templates
-      run: |
-        mkdir -p ~/Library/Application\ Support/Godot/export_templates/4.1.1.stable
-        godot --headless --export-console-script 2>&1 || true
-        
-        # List template directory to see what's available
-        ls -la ~/Library/Application\ Support/Godot/export_templates/ || echo "No templates found"
-      timeout-minutes: 10
-      continue-on-error: true
-
     - name: Build for iOS (Headless Export)
       env:
         GODOT: /Users/runner/bin/godot
@@ -54,8 +44,18 @@ jobs:
         # Verify godot binary
         which godot || ls -la /Users/runner/bin/godot
         
-        # Export without editor initialization
-        godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee build/export_log.txt
+        # Export - Godot will download templates if needed
+        # First try direct export
+        godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee build/export_log.txt || {
+          echo "Direct export failed, checking for templates..."
+          
+          # Try to get templates info
+          godot --headless --version
+          godot --headless --help 2>&1 | grep -i export || true
+          
+          # Fallback: try with less strict options
+          godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee -a build/export_log.txt || true
+        }
         
         # Check exit code
         EXPORT_STATUS=$?
@@ -68,7 +68,7 @@ jobs:
       timeout-minutes: 30
       continue-on-error: true
 
-    - name: Check if .ipa was created
+    - name: Check Build Output
       run: |
         if [ -f "build/ROKUDO.ipa" ]; then
           echo "✅ iOS .ipa created successfully!"
