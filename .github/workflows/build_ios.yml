@@ -36,13 +36,16 @@ jobs:
 
     - name: Build for iOS (Headless Export)
       env:
-        GODOT: /usr/local/bin/godot
+        GODOT: /Users/runner/bin/godot
       run: |
         # Create build directory
         mkdir -p build
         
+        # Verify godot binary
+        which godot || ls -la /Users/runner/bin/godot
+        
         # Export without editor initialization
-        /usr/local/bin/godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee build/export_log.txt
+        godot --headless --export-release "iOS" "build/ROKUDO.ipa" 2>&1 | tee build/export_log.txt
         
         # Check exit code
         EXPORT_STATUS=$?
