@@ -106,7 +106,7 @@ func stop_music(fade_duration: float = 2.0) -> void:
 
 ## Fade music out
 func _fade_music_out(duration: float) -> void:
-	var start_db = linear2db(music_player.volume_linear)
+	var start_db = linear_to_db(music_player.volume_linear)
 	var tween = create_tween()
 	tween.tween_method(
 		func(db: float): music_player.volume_db = db,
@@ -118,7 +118,7 @@ func _fade_music_out(duration: float) -> void:
 ## Fade music in
 func _fade_music_in(duration: float) -> void:
 	music_player.volume_db = -80.0
-	var target_db = linear2db(db2linear(music_volume_db))
+	var target_db = linear_to_db(db_to_linear(music_volume_db))
 	var tween = create_tween()
 	tween.tween_method(
 		func(db: float): music_player.volume_db = db,
@@ -172,7 +172,7 @@ func set_volume(category: String, volume: float) -> void:
 	var bus_idx = AudioServer.get_bus_index(category.capitalize())
 	if bus_idx >= 0:
 		AudioServer.set_bus_mute(bus_idx, volume == 0.0)
-		AudioServer.set_bus_volume_db(bus_idx, linear2db(volume))
+		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(volume))
 	
 	volume_changed.emit(category, volume)
 	print("[AudioManager] %s volume set to: %.1f%%" % [category, volume * 100])

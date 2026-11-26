@@ -26,7 +26,7 @@ const CURRENT_SAVE_VERSION = 1
 func _ready() -> void:
 	# Create save directory if it doesn't exist
 	if not DirAccess.dir_exists_absolute(SAVE_DIR):
-		DirAccess.make_absolute(SAVE_DIR)
+		DirAccess.make_dir_absolute(SAVE_DIR)
 	
 	print("[SaveManager] Ready - Save directory: %s" % SAVE_DIR)
 

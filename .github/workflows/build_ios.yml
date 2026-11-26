@@ -34,6 +34,16 @@ jobs:
         ls -la export_presets.cfg
         head -5 export_presets.cfg
 
+    - name: Download iOS Export Templates
+      run: |
+        mkdir -p ~/Library/Application\ Support/Godot/export_templates/4.1.1.stable
+        godot --headless --export-console-script 2>&1 || true
+        
+        # List template directory to see what's available
+        ls -la ~/Library/Application\ Support/Godot/export_templates/ || echo "No templates found"
+      timeout-minutes: 10
+      continue-on-error: true
+
     - name: Build for iOS (Headless Export)
       env:
         GODOT: /Users/runner/bin/godot
