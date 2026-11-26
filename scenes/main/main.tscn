@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3 uid="uid://d1vdohjj5w1gv"]
+
+[ext_resource type="Script" path="res://scripts/core/input_handler.gd" id="1_xw5lo"]
+
+[node name="Main" type="Node2D"]
+
+[node name="InputHandler" type="CanvasLayer" parent="." instance=ExtResource("1_xw5lo")]
+layer = 100
+
+[node name="ColorRect" type="ColorRect" parent="."]
+offset_right = 1024.0
+offset_bottom = 576.0
+color = Color(0.1, 0.1, 0.1, 1)
+
+[node name="Label" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 1004.0
+offset_bottom = 100.0
+text = "ROKUDŌ - Phase 1 Development
+Technical Foundation Building"
